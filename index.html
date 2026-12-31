@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="theme-color" content="#f7e8de">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mutlu Yıllar">
+<link rel="apple-touch-icon" href="img/ikon-180.png">
+<link rel="icon" type="image/png" href="img/ikon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>Mutlu yıllar küçük bambi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Dancing+Script:wght@700&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; background: #f6e3e3; }
+  body { font-family: "Cormorant Garamond", Georgia, serif; color: var(--ink, #6b3a48); user-select: none; -webkit-user-select: none; }
+
+  .track {
+    display: flex; height: 100vh; height: 100dvh;
+    overflow-x: auto; overflow-y: hidden;
+    scroll-snap-type: x mandatory; scrollbar-width: none;
+    touch-action: pan-x; overscroll-behavior: none;
+  }
+  .track::-webkit-scrollbar { display: none; }
+
+  .slide {
+    position: relative; flex: 0 0 100%; height: 100%;
+    overflow: hidden; scroll-snap-align: center; scroll-snap-stop: always;
+    background:
+      radial-gradient(ellipse 95% 48% at 50% 46%, var(--glow), transparent 72%),
+      radial-gradient(ellipse 120% 70% at 50% 110%, rgba(0, 0, 0, .45), transparent 70%),
+      linear-gradient(175deg, var(--bg1), var(--bg2));
+    color: var(--ink); cursor: pointer;
+  }
+  .fold { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; overflow: visible; }
+  .fold polyline { fill: none; stroke: var(--gold); stroke-width: 1.3; vector-effect: non-scaling-stroke; opacity: .85; }
+
+  .label {
+    position: absolute; left: 0; right: 0; top: calc(50% - var(--H) / 2 - 120px);
+    text-align: center; padding: 0 24px;
+    transition: opacity .4s, transform .5s;
+  }
+  .label small { display: block; font-size: 13px; letter-spacing: .42em; text-transform: uppercase; color: var(--gold); }
+  .label small::before, .label small::after { content: "✦"; margin: 0 .9em; font-size: 9px; vertical-align: 2px; opacity: .8; }
+  .label b {
+    display: block; margin-top: 6px; font-family: "Dancing Script", "Caveat", cursive; font-weight: 700; font-size: 42px; line-height: 1.1;
+    background: linear-gradient(180deg, #fff3cc, #e2b963 60%, #b98a34); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .35));
+  }
+  .slide.open .label { opacity: 0; transform: translateY(-16px); }
+
+  /* ---------- zarf ---------- */
+  .env {
+    position: absolute; left: 50%; top: 50%;
+    width: var(--W); height: var(--H);
+    margin: calc(var(--H) / -2) 0 0 calc(var(--W) / -2);
+    transform: translateY(0);
+    transition: transform .65s cubic-bezier(.5, 0, .2, 1);
+    perspective: 900px;
+  }
+  .slide.open .env { transform: translateY(var(--ey)); }
+  .slide:not(.open) .env { animation: bob 3.2s ease-in-out infinite; }
+  @keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
+
+  .env-back {
+    position: absolute; inset: 0; z-index: 1; border-radius: 10px;
+    background: linear-gradient(180deg, rgba(0, 0, 0, .28), rgba(0, 0, 0, 0) 60%), var(--env-in);
+    box-shadow: 0 26px 44px -16px rgba(0, 0, 0, .75), 0 0 0 1px var(--gold), 0 0 34px -6px var(--glow);
+  }
+  .env-front {
+    position: absolute; inset: 0; z-index: 3; border-radius: 10px;
+    background: linear-gradient(120deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 42%, rgba(0, 0, 0, .16)), var(--env);
+    clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+  }
+  .env-front::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(255,255,255,.22), rgba(255,255,255,0) 70%);
+    clip-path: polygon(0 100%, 50% 44%, 100% 100%);
+  }
+  .flap {
+    position: absolute; left: 0; top: 0; width: 100%; height: 60%; z-index: 4;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 55%, rgba(0, 0, 0, .12)), var(--flap); border-radius: 10px 10px 0 0;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: 50% 0; transform: rotateX(0deg);
+    transition: transform .55s cubic-bezier(.5, 0, .3, 1), z-index 0s .28s;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,.12));
+  }
+  .slide.open .flap { transform: rotateX(180deg); z-index: 0; }
+  .seal {
+    position: absolute; left: 50%; top: 60%; z-index: 5;
+    width: calc(var(--W) * .17); height: calc(var(--W) * .17);
+    margin: calc(var(--W) * -.085) 0 0 calc(var(--W) * -.085);
+    border-radius: 50%; display: grid; place-items: center;
+    background: radial-gradient(circle at 32% 28%, var(--seal-hi), var(--seal) 58%, #9a6d22 100%);
+    color: var(--seal-ink); font-size: calc(var(--W) * .085); line-height: 1;
+    box-shadow: 0 4px 10px rgba(0,0,0,.45), inset 0 0 0 3px rgba(255,255,255,.22), inset 0 0 0 5px rgba(120, 80, 20, .35), 0 0 18px rgba(255, 215, 130, .45);
+    transition: opacity .3s, transform .4s;
+  }
+  .slide.open .seal { opacity: 0; transform: scale(.4); }
+
+  /* ---------- kart ---------- */
+  .card {
+    position: absolute; left: 50%; top: 50%; z-index: 2;
+    width: var(--w); height: var(--h);
+    margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
+    transform: translateY(0) scale(var(--s0));
+    transition: transform .55s cubic-bezier(.45, 0, .2, 1), z-index 0s .32s;
+    perspective: 1400px; will-change: transform;
+  }
+  .card.rise { transform: translateY(var(--ry)) scale(var(--s0)); }
+  .card.show {
+    z-index: 6;
+    transform: translateY(var(--dy)) scale(1) rotate(var(--tilt, 0deg));
+    transition: transform .65s cubic-bezier(.2, .8, .25, 1), z-index 0s 0s;
+  }
+  .card-inner {
+    position: relative; width: 100%; height: 100%;
+    transform-style: preserve-3d;
+    transition: transform .75s cubic-bezier(.4, .1, .2, 1);
+  }
+  .card.flipped .card-inner { transform: rotateY(180deg); }
+  .face {
+    position: absolute; inset: 0; border-radius: 10px; overflow: hidden;
+    -webkit-backface-visibility: hidden; backface-visibility: hidden;
+    background: #fffdf9; padding: 10px;
+    box-shadow: 0 20px 40px -16px rgba(40, 10, 25, .55), 0 2px 6px rgba(40, 10, 25, .18);
+  }
+  .face.front img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 5px; pointer-events: none; }
+  .face.back {
+    transform: rotateY(180deg);
+    background:
+      repeating-linear-gradient(to bottom, transparent 0 calc(var(--fs) * 1.5 - 1px), rgba(190, 120, 140, .22) calc(var(--fs) * 1.5 - 1px) calc(var(--fs) * 1.5)),
+      #fff8f1;
+    padding: calc(var(--fs) * 1.2) calc(var(--fs) * 1.1);
+    display: flex; overflow-y: auto; touch-action: pan-y;
+  }
+  .face.back p, .letter p {
+    margin: auto; width: 100%;
+    font-family: "Caveat", cursive; font-weight: 500;
+    font-size: var(--fs); line-height: 1.5; color: #5a2c3a;
+    white-space: pre-wrap; text-align: center;
+  }
+  .face.back::after {
+    content: "♥"; position: absolute; right: 14px; bottom: 8px;
+    color: #e58aa6; font-size: 18px;
+  }
+  .card.letter .face {
+    background:
+      repeating-linear-gradient(to bottom, transparent 0 calc(var(--fs) * 1.6 - 1px), rgba(170, 130, 100, .2) calc(var(--fs) * 1.6 - 1px) calc(var(--fs) * 1.6)),
+      #fffaf0;
+    padding: calc(var(--fs) * 1.6) calc(var(--fs) * 1.3);
+    display: flex; overflow-y: auto; touch-action: pan-y;
+  }
+  .letter p { text-align: left; line-height: 1.6; margin: 0 auto auto; }
+
+  /* ---------- kapak ---------- */
+  .slide.cover { background-color: #f7e8de; background-size: cover; background-position: center; background-repeat: no-repeat; cursor: default; }
+  @media (min-aspect-ratio: 3/4) { .slide.cover { background-size: auto 100%; } }
+  .cover-text {
+    position: absolute; left: 0; right: 0; top: 73%; transform: translateY(-50%);
+    display: flex; justify-content: center; padding: 0 16px; pointer-events: none;
+  }
+  .cover-text span {
+    font-family: "Dancing Script", "Caveat", cursive; font-weight: 700;
+    font-size: clamp(38px, 12.5vw, 64px); line-height: 1.08; text-align: center; white-space: pre-line;
+    color: #a2485c; padding: .25em .6em;
+    background: radial-gradient(ellipse at center, rgba(255, 246, 240, .92) 0%, rgba(255, 246, 240, .78) 45%, rgba(255, 246, 240, 0) 72%);
+    text-shadow: 0 1px 0 #fff8f3, 0 0 14px #fff3ec, 0 0 26px #fff3ec;
+    animation: coverIn 1.4s ease-out both;
+  }
+  @keyframes coverIn { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+
+  /* ---------- yılbaşı süsleri ---------- */
+  .deco { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .snow { position: absolute; top: -20px; color: #fff; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translate(18px, 112vh) rotate(240deg); } }
+  .spark { position: absolute; color: var(--gold); text-shadow: 0 0 8px var(--gold); animation: twinkle ease-in-out infinite; }
+  @keyframes twinkle { 0%, 100% { opacity: .08; transform: scale(.6); } 50% { opacity: .9; transform: scale(1.15); } }
+  .garland { position: absolute; left: 0; right: 0; top: 0; height: 64px; }
+  .garland svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .garland path { fill: none; stroke: rgba(233, 198, 124, .55); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+  .garland i {
+    position: absolute; width: 9px; height: 12px; margin: 1px 0 0 -4.5px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+    background: #fff3cf; box-shadow: 0 0 6px 2px rgba(255, 236, 180, .9), 0 0 18px 6px rgba(255, 210, 120, .45);
+    animation: bulb 2.6s ease-in-out infinite;
+  }
+  .garland i.warm { background: #ffcf7a; box-shadow: 0 0 6px 2px rgba(255, 200, 110, .9), 0 0 18px 6px rgba(255, 170, 70, .45); }
+  @keyframes bulb { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+
+  /* ---------- zarf süsleri ---------- */
+  .ground {
+    position: absolute; left: -15%; right: -15%; bottom: -46px; height: 130px;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .08) 70%);
+    box-shadow: 0 -6px 30px rgba(255, 255, 255, .12), inset 0 2px 0 rgba(255, 255, 255, .55);
+  }
+  .dk { position: absolute; bottom: 30px; filter: drop-shadow(0 10px 10px rgba(0, 0, 0, .4)); }
+  .dk svg { display: block; width: 100%; height: auto; }
+  .tw { animation: twinkle2 2.4s ease-in-out infinite; }
+  @keyframes twinkle2 { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+  .agac.sol { left: 2%; width: clamp(96px, 30vw, 170px); }
+  .agac.sag { right: 3%; width: clamp(64px, 19vw, 110px); bottom: 26px; }
+  .kutu.sag2 { right: calc(3% + clamp(56px, 17vw, 100px)); width: clamp(34px, 10vw, 54px); bottom: 24px; }
+  .seker { width: clamp(64px, 19vw, 104px); bottom: 18px; }
+  .seker.sol { left: 5%; transform: rotate(-16deg); }
+  .seker.sag { right: 5%; transform: scaleX(-1) rotate(-16deg); }
+  .nane {
+    position: absolute; border-radius: 50%;
+    background: repeating-conic-gradient(#fffaf6 0 12.5%, #e8415f 0 25%);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, .85), 0 6px 12px rgba(0, 0, 0, .35);
+    animation: spin 14s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .ay {
+    position: absolute; right: 8%; top: 84px; width: clamp(64px, 20vw, 104px); aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle at 38% 34%, #fffbe9, #f4dfa6 70%, #e2c37a);
+    box-shadow: 0 0 40px 10px rgba(255, 236, 180, .35), 0 0 90px 30px rgba(255, 225, 150, .18);
+  }
+  .kizak { position: absolute; left: 0; top: 86px; width: clamp(170px, 52vw, 300px); animation: ucus 15s linear infinite; filter: drop-shadow(0 0 8px rgba(255, 230, 170, .5)); }
+  .kizak svg { display: block; width: 100%; height: auto; }
+  @keyframes ucus {
+    from { transform: translate(-110%, 70px) rotate(-7deg); }
+    to { transform: translate(calc(100vw + 10%), -40px) rotate(-7deg); }
+  }
+  .top { position: absolute; width: 1px; background: rgba(233, 198, 124, .7); transform-origin: 50% 0; animation: swing 3.6s ease-in-out infinite alternate; }
+  .top::before { content: ""; position: absolute; left: -4px; bottom: -5px; width: 9px; height: 6px; border-radius: 2px; background: #e9c67c; }
+  .top::after {
+    content: ""; position: absolute; left: -15px; bottom: -34px; width: 31px; height: 31px; border-radius: 50%;
+    background: radial-gradient(circle at 32% 27%, rgba(255, 255, 255, .85), transparent 26%), radial-gradient(circle at 42% 38%, var(--c1), var(--c2));
+    box-shadow: 0 0 14px rgba(255, 220, 150, .35), 0 6px 10px rgba(0, 0, 0, .4);
+  }
+  @keyframes swing { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+  .nota { position: absolute; bottom: 14%; color: var(--gold); font-size: 22px; opacity: 0; text-shadow: 0 0 10px var(--gold); animation: yuksel 7.6s linear infinite; }
+  @keyframes yuksel { 0% { transform: translateY(0) rotate(-8deg); opacity: 0; } 15% { opacity: .85; } 100% { transform: translateY(-190px) rotate(14deg); opacity: 0; } }
+  .kutu.k1 { left: 4%; width: clamp(58px, 18vw, 96px); }
+  .kutu.k2 { left: calc(4% + clamp(46px, 14vw, 78px)); width: clamp(40px, 12vw, 64px); bottom: 24px; }
+  .kutu.k3 { right: 4%; width: clamp(52px, 16vw, 86px); }
+  .kutu.k4 { right: calc(4% + clamp(42px, 13vw, 70px)); width: clamp(36px, 11vw, 58px); bottom: 24px; }
+  body.dark .hint { text-shadow: 0 1px 8px rgba(0, 0, 0, .75), 0 0 2px rgba(0, 0, 0, .6); }
+
+  /* ---------- buz pisti ---------- */
+  .paten { width: 62%; height: 62%; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .rink {
+    position: absolute; left: -20%; right: -20%; bottom: -5%; height: 40%;
+    border-radius: 50% 50% 0 0 / 26% 26% 0 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 50% 0%, rgba(255, 255, 255, .55), transparent 70%),
+      linear-gradient(180deg, rgba(205, 238, 255, .50), rgba(140, 200, 240, .22) 55%, rgba(110, 175, 225, .10));
+    box-shadow: 0 -4px 40px rgba(190, 235, 255, .35), inset 0 2px 0 rgba(255, 255, 255, .8);
+  }
+  .traces { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .traces path { fill: none; stroke: rgba(255, 255, 255, .6); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .skater { position: absolute; left: 24%; top: 12%; width: 40px; height: 40px; color: #fff; animation: skX 7s ease-in-out infinite alternate; filter: drop-shadow(0 6px 4px rgba(20, 60, 100, .45)); }
+  .skater span { display: block; width: 100%; height: 100%; animation: skY 2.3s ease-in-out infinite alternate; }
+  .skater .paten { width: 100%; height: 100%; stroke-width: 2.6; animation: skFlip 14s steps(1) infinite; }
+  @keyframes skX { to { transform: translateX(60vw); } }
+  @keyframes skY { from { transform: translateY(-5px) rotate(-5deg); } to { transform: translateY(9px) rotate(4deg); } }
+  @keyframes skFlip { 0% { transform: scaleX(1); } 50% { transform: scaleX(-1); } }
+
+  /* ---------- alt bilgi ---------- */
+  .hint {
+    position: fixed; left: 0; right: 0; bottom: calc(40px + env(safe-area-inset-bottom));
+    text-align: center; font-size: 17px; font-style: italic; letter-spacing: .02em;
+    pointer-events: none; transition: opacity .3s, color .4s; padding: 0 20px;
+  }
+  .dots {
+    position: fixed; left: 0; right: 0; bottom: calc(18px + env(safe-area-inset-bottom));
+    display: flex; justify-content: center; gap: 8px; pointer-events: none;
+  }
+  .dots i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .28; transition: opacity .3s, transform .3s; }
+  .dots i.on { opacity: .9; transform: scale(1.35); }
+  .nav {
+    position: fixed; top: 50%; width: 44px; height: 44px; margin-top: -22px;
+    border: 0; border-radius: 50%; background: rgba(255,255,255,.55); color: #6b3a48;
+    font-size: 24px; line-height: 1; cursor: pointer; display: none;
+  }
+  .nav.prev { left: 18px; } .nav.next { right: 18px; }
+  .nav:disabled { opacity: .25; cursor: default; }
+  @media (hover: hover) and (min-width: 760px) { .nav { display: block; } }
+  @media (prefers-reduced-motion: reduce) { .slide:not(.open) .env { animation: none; } .snow { display: none; } .spark, .garland i { animation: none; } }
+</style>
+</head>
+<body>
+
+<div class="track" id="track"></div>
+<div class="hint" id="hint"></div>
+<div class="dots" id="dots"></div>
+<button class="nav prev" id="prev" aria-label="Önceki">‹</button>
+<button class="nav next" id="next" aria-label="Sonraki">›</button>
+
+<script>
+/* =====================================================================
+   İÇERİK — yazıları buradan değiştir.
+   "mektup": baştaki mektubun metni.
+   Her fotoğrafın "not" alanı: fotoğrafın arkasında çıkacak yazı.
+   ===================================================================== */
+const TEMA = {
+  krem:    { bg1: "#f8ecdf", bg2: "#f2d5cf", env: "#f6eedf", envIn: "#dccbb0", flap: "#ecdfc8", seal: "#b3273a", sealHi: "#e0596b", sealInk: "#ffe9ec", ink: "#6b3a48" },
+  // Yılbaşı teması: koyu zemin + altın detay. İkinizin olduğu zarflar pembe tonlarında (pembe1, pembe2).
+  pembe1:  { bg1: "#5c1526", bg2: "#1d060c", glow: "rgba(255,170,195,.26)", env: "#f4abc1", envIn: "#c56f8b", flap: "#ec98b2" },
+  fildisi: { bg1: "#15483b", bg2: "#061a15", glow: "rgba(255,225,160,.20)", env: "#f5ecd9", envIn: "#cbb891", flap: "#eaddc2" },
+  pembe2:  { bg1: "#1b2f55", bg2: "#070d1c", glow: "rgba(255,150,185,.22)", env: "#e2789c", envIn: "#ad4c72", flap: "#d7668e" },
+  zumrut:  { bg1: "#4a1430", bg2: "#16060e", glow: "rgba(255,215,150,.18)", env: "#1f6b54", envIn: "#0f3d30", flap: "#1a5b47" },
+  buz:     { bg1: "#1d456c", bg2: "#06152a", glow: "rgba(170,225,255,.30)", env: "#c3e6f7", envIn: "#7db3d2", flap: "#acd8ef" },
+  gece:    { bg1: "#33111c", bg2: "#070304", glow: "rgba(230,190,110,.16)", env: "#1d1519", envIn: "#0b0709", flap: "#261c21" },
+  yilbasi: { bg1: "#17493a", bg2: "#061812", glow: "rgba(255,220,150,.22)", env: "#c22b37", envIn: "#84151e", flap: "#ad222d" },
+};
+const ALTIN = { seal: "#d2a24a", sealHi: "#fff2c6", sealInk: "#6b4712", ink: "#f4e6c6", gold: "#e9c67c" };
+
+const ZARFLAR = [
+  // Kapak sayfası. Fotoğrafta "not" yoksa o kartın arkası olmaz (tek yazılı zarflar için).
+  { tema: "krem", kapak: "img/kapak.jpg", yazi: "Mutlu yıllar\nküçük bambi" },
+  { tema: "pembe1", ust: "Zarf 1", baslik: "", muhur: "♥", dekor: "seker", fotolar: [
+    { src: "img/02.jpg" },
+    { src: "img/11.jpg", not: "Sana şarkı söylemeyi ve gençliğine ayak uydurmayı seviyorum 😂" },
+  ]},
+  { tema: "fildisi", ust: "Zarf 2", baslik: "", muhur: "✦", dekor: "agac", fotolar: [
+    { src: "img/04.jpg", not: "Herkes kendi manzarasını çekiyor." },
+    { src: "img/08.jpg", not: "Gözümde hâlâ böylesin." },
+  ]},
+  { tema: "pembe2", ust: "Zarf 3", baslik: "", muhur: "♥", dekor: "kizak", fotolar: [
+    { src: "img/05.jpg", not: "Jokeri bana verdiğinde şok olmuştum. Senin için önemli ve sevdiğin bir şeyi vermen çok güzeldi." },
+    { src: "img/03.jpg", not: "Anlatmaya gerek yok, görüyorsunuz." },
+  ]},
+  { tema: "buz", ust: "Zarf 4", baslik: "", muhur: "paten", buz: true, fotolar: [
+    { src: "img/01.jpg" },
+    { src: "img/06.jpg", not: "Sadece arasındaki 3 farkı bul." },
+  ]},
+  { tema: "gece", ust: "Zarf 5", baslik: "", muhur: "♪", dekor: "toplar", fotolar: [
+    { src: "img/07.jpg" },
+    { src: "img/12.jpg", not: "Biraz da sanat sepet." },
+  ]},
+  { tema: "yilbasi", ust: "Zarf 6", baslik: "Mutlu yıllar", muhur: "❄", dekor: "hediye", fotolar: [
+    { src: "img/13.jpg" },
+    { src: "img/10.jpg", not: "Benim için çok garip bir yıldı. Yorucu ve kendimi keşfettiğim bir yıl geçirdim ve bu yıl bitmeden seni tanıdığım için ve hayatıma girdiğin için mutluyum.\n\nBu yılı güzelleştirdiğin için teşekkür ederim ❤️" },
+  ]},
+];
+/* ===================================================================== */
+
+const track = document.getElementById("track");
+const hint = document.getElementById("hint");
+const dots = document.getElementById("dots");
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+const PATEN = `<svg class="paten" viewBox="0 0 48 48"><path d="M15 6h11v15c7 1 13 4 15 9v5H13z"/><path d="M19 35v6M34 35v6M7 41h31c3 0 5-2 5-5"/><path d="M26 11h-5M26 16h-5"/></svg>`;
+
+// ---- zarf sayfalarının yılbaşı süsleri (dekor: "agac" | "seker" | "kizak" | "toplar" | "hediye") ----
+const hediye = (c, r) => `<svg viewBox="0 0 80 80"><path d="M40 22C28 2 10 10 22 22ZM40 22C52 2 70 10 58 22Z" fill="${r}"/><rect x="8" y="30" width="64" height="46" rx="3" fill="${c}"/><rect x="8" y="36" width="64" height="7" fill="rgba(0,0,0,.18)"/><rect x="4" y="22" width="72" height="14" rx="3" fill="${c}"/><rect x="4" y="22" width="72" height="14" rx="3" fill="rgba(255,255,255,.16)"/><rect x="35" y="22" width="10" height="54" fill="${r}"/></svg>`;
+const agac = () => {
+  const toplar = [[48,56,"#e9c67c"],[70,60,"#f08aa6"],[40,96,"#f08aa6"],[62,100,"#fff3d6"],[82,96,"#e9c67c"],[30,144,"#e9c67c"],[52,150,"#f08aa6"],[74,146,"#fff3d6"],[94,142,"#f08aa6"]];
+  return `<svg viewBox="0 0 120 180"><defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5cc79a"/><stop offset="1" stop-color="#1b6249"/></linearGradient></defs>
+    <rect x="53" y="154" width="14" height="22" rx="2" fill="#6b4526"/>
+    <path d="M60 78L110 156H10Z" fill="url(#tg)"/><path d="M60 44L98 104H22Z" fill="url(#tg)"/><path d="M60 16L88 62H32Z" fill="url(#tg)"/>
+    <path d="M38 92Q60 106 86 88M26 138Q60 156 98 132M44 50Q60 58 76 48" fill="none" stroke="#e9c67c" stroke-width="1.4" opacity=".9"/>
+    ${toplar.map((t, n) => `<circle class="tw" style="animation-delay:${-n * 0.37}s" cx="${t[0]}" cy="${t[1]}" r="4.2" fill="${t[2]}"/>`).join("")}
+    <polygon class="tw" points="60,1 63.5,10 73,10.6 65.6,16.6 68,25.6 60,20.6 52,25.6 54.4,16.6 47,10.6 56.5,10" fill="#ffe08a"/></svg>`;
+};
+const seker = () => `<svg viewBox="0 0 92 176"><path d="M24 164V54a22 22 0 0 1 44 0v14" fill="none" stroke="#fffaf6" stroke-width="18" stroke-linecap="round"/><path d="M24 160V54a22 22 0 0 1 44 0v10" fill="none" stroke="#e8415f" stroke-width="18" stroke-dasharray="11 12"/><path d="M18 164V54a28 28 0 0 1 12 -22" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linecap="round"/></svg>`;
+const ren = (x, y) => `<g transform="translate(${x},${y})"><ellipse cx="0" cy="40" rx="16" ry="6.5"/><path d="M11 38L21 24" stroke-width="6.5"/><ellipse cx="25" cy="21" rx="7.5" ry="4.2"/><path d="M22 18l-3-11m1.500 5l5-4M26 18l4-10m-2 5l-5-3M10 44l11 11M5 45l-1 14M-10 44l-13 9M-13 43l-6 13M-15 38l-6-3" stroke-width="2.6" fill="none"/></g>`;
+const kizak = () => `<svg viewBox="0 0 300 92" fill="#f8e6b8" stroke="#f8e6b8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M92 40L250 26" stroke-width="1" fill="none" opacity=".8"/>
+    ${ren(150, 12)}${ren(200, 6)}${ren(250, 0)}
+    <g stroke-width="0"><circle cx="34" cy="38" r="13"/><circle cx="56" cy="38" r="11"/><circle cx="60" cy="23" r="6.5"/><path d="M53 21q7-15 18-5l-3 4q-6-5-10 4z"/><circle cx="71" cy="17" r="3"/>
+    <path d="M16 42q0 18 18 18h46q12 0 14-14l4-14h-10l-4 13H30q-5 0-5-6z"/></g>
+    <path d="M18 72h66q14 0 14-12M36 60v12M72 60v12" stroke-width="3" fill="none"/></svg>`;
+const DEKOR = {
+  agac: () => `<div class="ground"></div><div class="dk agac sol">${agac()}</div><div class="dk agac sag">${agac()}</div><div class="dk kutu sag2">${hediye("#c22b37", "#e9c67c")}</div>`,
+  seker: () => `<div class="ground"></div><div class="dk seker sol">${seker()}</div><div class="dk seker sag">${seker()}</div>` +
+    [[16, 16, 26], [80, 13, 20], [9, 62, 18], [88, 58, 24]].map((p, n) => `<i class="nane" style="left:${p[0]}%;top:${p[1]}%;width:${p[2]}px;height:${p[2]}px;animation-delay:${-n * 1.7}s"></i>`).join(""),
+  kizak: () => `<div class="ground"></div><div class="ay"></div><div class="kizak">${kizak()}</div>`,
+  toplar: sag => `<div class="ground"></div>` +
+    [[12, 92, "#f7dc9a", "#b8862e"], [29, 58, "#e8607c", "#8f1f3a"], [71, 66, "#f7dc9a", "#b8862e"], [88, 104, "#e8607c", "#8f1f3a"]].map((b, n) => `<div class="top" style="left:${b[0]}%;top:${sag(b[0] / 100) + 8}px;height:${b[1]}px;--c1:${b[2]};--c2:${b[3]};animation-delay:${-n * 0.9}s"></div>`).join("") +
+    [[14, "♪"], [30, "♫"], [68, "♪"], [84, "♫"]].map((m, n) => `<span class="nota" style="left:${m[0]}%;animation-delay:${-n * 1.9}s">${m[1]}</span>`).join(""),
+  hediye: () => `<div class="ground"></div><div class="dk kutu k1">${hediye("#c22b37", "#e9c67c")}</div><div class="dk kutu k2">${hediye("#f3ead6", "#c22b37")}</div><div class="dk kutu k3">${hediye("#e9c67c", "#fff6dc")}</div><div class="dk kutu k4">${hediye("#1f6b54", "#e9c67c")}</div>`,
+};
+
+const slides = ZARFLAR.map((z, i) => {
+  const t = z.kapak ? TEMA[z.tema] : { ...ALTIN, ...TEMA[z.tema] };
+  const s = el("section", "slide");
+  for (const [k, v] of Object.entries({ bg1: t.bg1, bg2: t.bg2, glow: t.glow || "transparent", gold: t.gold || "transparent", env: t.env, "env-in": t.envIn, flap: t.flap, seal: t.seal, "seal-hi": t.sealHi, "seal-ink": t.sealInk, ink: t.ink }))
+    s.style.setProperty("--" + k, v);
+
+  if (z.kapak) {
+    s.classList.add("cover");
+    s.style.backgroundImage = `url("${z.kapak}")`;
+    s.append(el("div", "cover-text", `<span>${esc(z.yazi || "")}</span>`));
+    const slide = { el: s, cards: [], steps: [], pos: -1, shown: -1, busy: false, ink: t.ink, cover: true };
+    track.append(s);
+    dots.append(el("i"));
+    return slide;
+  }
+
+  s.append(el("div", "label", `<small>${esc(z.ust || "")}</small><b>${esc(z.baslik || "")}</b>`));
+  const env = el("div", "env");
+  env.append(el("div", "env-back"));
+
+  const cards = [];
+  if (z.mektup != null) {
+    const c = el("div", "card letter", `<div class="card-inner"><div class="face front"><p>${esc(z.mektup)}</p></div></div>`);
+    cards.push({ el: c, ar: 0.7, back: false, fs: 0.068 });
+  }
+  (z.fotolar || []).forEach((f, k) => {
+    const back = f.not ? `<div class="face back"><p>${esc(f.not)}</p></div>` : "";
+    const c = el("div", "card", `<div class="card-inner"><div class="face front"><img alt="" decoding="async"></div>${back}</div>`);
+    c.style.setProperty("--tilt", (k % 2 ? 1.6 : -1.6) + "deg");
+    const card = { el: c, ar: 0.75, back: !!f.not, fs: f.not && f.not.length > 110 ? 0.064 : 0.078 };
+    const img = c.querySelector("img");
+    img.onload = () => { card.ar = img.naturalWidth / img.naturalHeight; layout(); };
+    img.src = f.src;
+    cards.push(card);
+  });
+  cards.forEach(c => env.append(c.el));
+  env.append(
+    el("div", "env-front", `<svg class="fold" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="0,0 50,54 100,0"/><polyline points="0,100 50,44 100,100"/></svg>`),
+    el("div", "flap", `<svg class="fold" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="0,0 50,100 100,0"/></svg>`),
+    el("div", "seal", z.muhur === "paten" ? PATEN : esc(z.muhur || "♥")));
+  s.append(env);
+
+  // süsler: ışık dizisi, pırıltılar, kar
+  const deco = el("div", "deco");
+  const sag = x => 8 + 26 * Math.sin(Math.PI * ((x * 2) % 1 || (x ? 1 : 0)));
+  let d = "";
+  for (let n = 0; n <= 48; n++) { const x = n / 48; d += (n ? "L" : "M") + (x * 100).toFixed(2) + "," + sag(x).toFixed(2); }
+  const garland = el("div", "garland", `<svg viewBox="0 0 100 64" preserveAspectRatio="none"><path d="${d}"/></svg>`);
+  for (let n = 0; n < 10; n++) {
+    const x = (n + 0.5) / 10, b = el("i", n % 3 === 1 ? "warm" : "");
+    b.style.left = (x * 100) + "%"; b.style.top = sag(x) + "px";
+    b.style.animationDelay = (-(n * 0.47) % 2.6) + "s";
+    garland.append(b);
+  }
+  deco.append(garland);
+  for (let n = 0; n < 9; n++) {
+    const p = el("span", "spark", "✦");
+    p.style.left = (4 + Math.random() * 92) + "%"; p.style.top = (12 + Math.random() * 76) + "%";
+    p.style.fontSize = (7 + Math.random() * 9) + "px";
+    p.style.animationDuration = (2.4 + Math.random() * 2.6) + "s";
+    p.style.animationDelay = (-Math.random() * 4) + "s";
+    deco.append(p);
+  }
+  for (let n = 0; n < 14; n++) {
+    const f = el("span", "snow", n % 3 ? "•" : "❄");
+    f.style.left = (Math.random() * 100) + "%";
+    f.style.fontSize = (8 + Math.random() * 11) + "px";
+    f.style.opacity = (0.35 + Math.random() * 0.5).toFixed(2);
+    f.style.animationDuration = (8 + Math.random() * 9) + "s";
+    f.style.animationDelay = (-Math.random() * 14) + "s";
+    deco.append(f);
+  }
+  if (z.buz) deco.append(el("div", "rink",
+    `<svg class="traces" viewBox="0 0 400 160" preserveAspectRatio="none">
+       <path d="M30,60 C110,10 190,120 270,55 S390,40 370,95"/>
+       <path d="M60,110 C140,70 180,150 260,105 S350,80 385,130"/>
+       <path d="M120,35 C150,80 110,120 160,140"/>
+       <path d="M230,30 C300,70 250,110 320,135"/>
+     </svg>
+     <div class="skater"><span>${PATEN}</span></div>`));
+  if (z.dekor && DEKOR[z.dekor]) deco.insertAdjacentHTML("beforeend", DEKOR[z.dekor](sag));
+  s.prepend(deco);
+
+  // adımlar: her kart için "göster", arkası varsa "çevir"
+  const steps = [];
+  cards.forEach((c, k) => { steps.push({ k, act: "show" }); if (c.back) steps.push({ k, act: "flip" }); });
+
+  const slide = { el: s, env, cards, steps, pos: -1, shown: -1, busy: false, ink: t.ink, letter: z.mektup != null };
+  s.addEventListener("click", () => advance(slide));
+  track.append(s);
+  dots.append(el("i"));
+  return slide;
+});
+
+function layout() {
+  const vw = track.clientWidth, vh = track.clientHeight;
+  const W = Math.round(Math.min(vw * 0.8, 360)), H = Math.round(W * 0.66);
+  const envTop = vh - 92 - H;                 // açıkken zarfın üst kenarı
+  const top = 26, bottom = envTop + H * 0.3;  // kartın sığacağı alan
+  const availH = Math.max(160, bottom - top), availW = Math.min(vw - 36, 470);
+  for (const s of slides) {
+    s.el.style.setProperty("--W", W + "px");
+    s.el.style.setProperty("--H", H + "px");
+    s.el.style.setProperty("--ey", (envTop + H / 2 - vh / 2) + "px");
+    for (const c of s.cards) {
+      const h = Math.min(availH, availW / c.ar), w = h * c.ar;
+      const s0 = Math.min(W * 0.84 / w, H * 0.78 / h);
+      c.el.style.setProperty("--w", w + "px");
+      c.el.style.setProperty("--h", h + "px");
+      c.el.style.setProperty("--s0", s0);
+      c.el.style.setProperty("--ry", -(H / 2 + h * s0 / 2 + 10) + "px");
+      c.el.style.setProperty("--dy", (top + availH / 2 - (envTop + H / 2)) + "px");
+      c.el.style.setProperty("--fs", Math.max(15, w * c.fs) + "px");
+    }
+  }
+}
+
+async function advance(s) {
+  if (s.busy || !s.steps.length) return;
+  let next = s.pos + 1;
+  if (next >= s.steps.length) { if (s.cards.length < 2) return; next = 0; }
+  const step = s.steps[next], card = s.cards[step.k].el;
+  s.busy = true;
+  if (step.act === "show") {
+    if (!s.el.classList.contains("open")) { s.el.classList.add("open"); await wait(380); }
+    if (s.shown >= 0 && s.shown !== step.k) {           // öndeki kartı zarfa geri koy
+      const old = s.cards[s.shown].el;
+      old.classList.remove("flipped", "show");
+      old.classList.add("rise");
+      setTimeout(() => old.classList.remove("rise"), 560);
+      await wait(260);
+    }
+    card.classList.add("rise");
+    await wait(430);
+    card.classList.add("show");
+    s.shown = step.k;
+    await wait(560);
+  } else {
+    card.classList.add("flipped");
+    await wait(700);
+  }
+  s.pos = next;
+  s.busy = false;
+  updateHint();
+}
+
+let current = 0;
+function hintFor(s, i) {
+  const last = i === slides.length - 1;
+  if (s.cover) return "Sağa kaydır →";
+  if (s.pos < 0) return s.letter ? "Mektubu açmak için zarfa dokun" : "Zarfa dokun";
+  if (s.letter) return "Devamı için sağa kaydır →";
+  const nextStep = s.steps[s.pos + 1];
+  if (nextStep) return nextStep.act === "flip" ? "Arkasını görmek için dokun" : "Diğer fotoğraf için dokun";
+  return last ? "♥" : "Sıradaki zarf için kaydır →";
+}
+function updateHint() {
+  const s = slides[current];
+  hint.textContent = hintFor(s, current);
+  document.body.style.setProperty("--ink", s.ink);
+  document.body.classList.toggle("dark", !s.cover);
+  [...dots.children].forEach((d, i) => d.classList.toggle("on", i === current));
+  document.getElementById("prev").disabled = current === 0;
+  document.getElementById("next").disabled = current === slides.length - 1;
+}
+function go(i) {
+  i = Math.max(0, Math.min(slides.length - 1, i));
+  track.scrollTo({ left: i * track.clientWidth, behavior: "smooth" });
+}
+track.addEventListener("scroll", () => {
+  const i = Math.round(track.scrollLeft / track.clientWidth);
+  if (i !== current) { current = i; updateHint(); }
+}, { passive: true });
+document.getElementById("prev").onclick = () => go(current - 1);
+document.getElementById("next").onclick = () => go(current + 1);
+addEventListener("keydown", e => {
+  if (e.key === "ArrowRight") go(current + 1);
+  else if (e.key === "ArrowLeft") go(current - 1);
+  else if (e.key === " " || e.key === "Enter") { e.preventDefault(); advance(slides[current]); }
+});
+addEventListener("resize", () => { layout(); track.scrollLeft = current * track.clientWidth; });
+
+new ResizeObserver(() => { layout(); track.scrollLeft = current * track.clientWidth; }).observe(track);
+
+layout();
+updateHint();
+</script>
+</body>
+</html>

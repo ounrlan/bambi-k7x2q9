@@ -1,0 +1,12 @@
+﻿{
+  "name": "Mutlu Yıllar",
+  "short_name": "Mutlu Yıllar",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f7e8de",
+  "theme_color": "#f7e8de",
+  "icons": [
+    { "src": "img/ikon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "img/ikon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
